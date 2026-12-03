@@ -1,0 +1,57 @@
+import os
+from datetime import datetime
+from typing import Literal
+
+import psycopg
+from fastapi import FastAPI, Query
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Registro de Mediciones")
+
+
+def conectar():
+    return psycopg.connect(
+        host=os.environ["DB_HOST"],
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["API_DB_USER"],
+        password=os.environ["API_DB_PASSWORD"],
+        connect_timeout=5,
+    )
+
+
+class MedicionNueva(BaseModel):
+    paciente: str = Field(pattern=r"^P-\d{3}$")
+    tipo: Literal["glucemia", "frecuencia_cardiaca", "temperatura"]
+    valor: float = Field(gt=0, lt=10000)
+    medido_en: datetime | None = None
+
+
+@app.get("/health")
+def health():
+    return {"estado": "ok"}
+
+
+@app.post("/mediciones", status_code=201)
+def crear_medicion(m: MedicionNueva):
+    with conectar() as conn:
+        fila = conn.execute(
+            "INSERT INTO mediciones (paciente, tipo, valor, medido_en) "
+            "VALUES (%s, %s, %s, COALESCE(%s, now())) RETURNING id",
+            (m.paciente, m.tipo, m.valor, m.medido_en),
+        ).fetchone()
+    return {"id": fila[0]}
+
+
+@app.get("/mediciones")
+def listar_mediciones(limite: int = Query(default=20, ge=1, le=200)):
+    with conectar() as conn:
+        filas = conn.execute(
+            "SELECT id, paciente, tipo, valor, medido_en "
+            "FROM mediciones ORDER BY medido_en DESC LIMIT %s",
+            (limite,),
+        ).fetchall()
+    return [
+        {"id": f[0], "paciente": f[1], "tipo": f[2],
+         "valor": float(f[3]), "medido_en": f[4]}
+        for f in filas
+    ]
