@@ -1,0 +1,67 @@
+{
+  "uid": "mediciones-salud",
+  "title": "Registro de Mediciones",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Glucemia por paciente",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres-mediciones"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT medido_en AS \"time\", valor AS \"value\", paciente AS \"metric\" FROM mediciones WHERE tipo = 'glucemia' AND $__timeFilter(medido_en) ORDER BY medido_en ASC;"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Frecuencia cardíaca por paciente",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres-mediciones"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT medido_en AS \"time\", valor AS \"value\", paciente AS \"metric\" FROM mediciones WHERE tipo = 'frecuencia_cardiaca' AND $__timeFilter(medido_en) ORDER BY medido_en ASC;"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Últimas 20 mediciones",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres-mediciones"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT medido_en AS \"Fecha\", paciente AS \"Paciente\", tipo AS \"Tipo\", valor AS \"Valor\" FROM mediciones ORDER BY medido_en DESC LIMIT 20;"
+        }
+      ]
+    }
+  ]
+}

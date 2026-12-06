@@ -1,13 +1,11 @@
-# Secretos: la configuración real nunca se sube
+# Credenciales locales
 .env
-.env.example
 
-# Respaldos de la base (son datos, no código)
-backups/
+# Respaldos locales
+backup.sql
+*.sql.bak
 
-# Generados por Python y por el editor
+# Python
 __pycache__/
 *.pyc
 .venv/
-.vscode/
-Thumbs.db

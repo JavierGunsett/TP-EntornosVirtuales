@@ -1,12 +1,22 @@
 import os
 from datetime import datetime
 from typing import Literal
-
+from pathlib import Path
+from fastapi.responses import HTMLResponse
 import psycopg
 from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Registro de Mediciones")
+
+HTML_PATH = Path(__file__).parent / "index.html"
+
+
+@app.get("/", response_class=HTMLResponse)
+def inicio():
+    grafana_port = os.environ.get("GRAFANA_PORT", "3000")
+    grafana_url = f"http://127.0.0.1:{grafana_port}/d/mediciones-salud"
+    return HTML_PATH.read_text(encoding="utf-8").replace("__GRAFANA_URL__", grafana_url)
 
 
 def conectar():
