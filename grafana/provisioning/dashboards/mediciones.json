@@ -2,7 +2,7 @@
   "uid": "mediciones-salud",
   "title": "Registro de Mediciones",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
     "from": "now-24h",
@@ -12,11 +12,31 @@
     {
       "id": 1,
       "type": "timeseries",
-      "title": "Glucemia por paciente",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "postgres-mediciones"
+      "title": "Glucemia",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "postgres-mediciones" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "mg/dL",
+          "custom": {
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 140 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
       },
       "targets": [
         {
@@ -30,11 +50,31 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Frecuencia cardíaca por paciente",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "postgres-mediciones"
+      "title": "Frecuencia cardíaca",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "postgres-mediciones" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bpm",
+          "custom": {
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 100 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
       },
       "targets": [
         {
@@ -47,13 +87,50 @@
     },
     {
       "id": 3,
+      "type": "timeseries",
+      "title": "Temperatura",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "postgres-mediciones" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "min": 35.5,
+          "max": 39.5,
+          "custom": {
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 37.5 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT medido_en AS \"time\", valor AS \"value\", paciente AS \"metric\" FROM mediciones WHERE tipo = 'temperatura' AND $__timeFilter(medido_en) ORDER BY medido_en ASC;"
+        }
+      ]
+    },
+    {
+      "id": 4,
       "type": "table",
       "title": "Últimas 20 mediciones",
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "postgres-mediciones"
-      },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "postgres-mediciones" },
       "targets": [
         {
           "refId": "A",

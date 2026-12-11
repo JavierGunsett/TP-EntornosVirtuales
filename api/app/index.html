@@ -39,16 +39,29 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
     th { color: #4b5563; font-weight: 600; }
+
+    .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-simular {
+      background: #10b981; color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-simular:hover { background: #059669; }
+    .btn-simular:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Registro de Mediciones</h1>
-      <a class="btn-grafana" href="__GRAFANA_URL__" target="_blank" rel="noopener">
-        Ir a Dashboards (Grafana) ↗
-      </a>
-    </header>
+  <h1>Registro de Mediciones</h1>
+  <div class="acciones">
+    <button id="btn-simular" class="btn-simular" type="button">
+      Cargar datos de prueba
+    </button>
+    <a class="btn-grafana" href="__GRAFANA_URL__" target="_blank" rel="noopener">
+      Ir a Dashboards (Grafana) ↗
+    </a>
+  </div>
+</header>
 
     <section class="card">
       <h2 style="margin-top: 0; font-size: 1.1rem;">Nueva medición</h2>
@@ -157,7 +170,30 @@
       }
     });
 
+    const btnSimular = document.getElementById("btn-simular");
+btnSimular.addEventListener("click", async () => {
+  btnSimular.disabled = true;
+  btnSimular.textContent = "Cargando...";
+  mensaje.textContent = "";
+  try {
+    const resp = await fetch("/simular", { method: "POST" });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error("No se pudieron simular los datos");
+    mensaje.textContent = `Se cargaron ${data.insertados} mediciones de prueba.`;
+    mensaje.className = "ok";
+    await cargarMediciones();
+  } catch (err) {
+    mensaje.textContent = `Error: ${err.message}`;
+    mensaje.className = "err";
+  } finally {
+    btnSimular.disabled = false;
+    btnSimular.textContent = "Cargar datos de prueba";
+  }
+});
+
     cargarMediciones();
+
+    
   </script>
 </body>
 </html>
