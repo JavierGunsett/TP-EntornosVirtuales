@@ -1,13 +1,13 @@
 import os
-from datetime import datetime
-from typing import Literal
-from pathlib import Path
-from fastapi.responses import HTMLResponse
-import psycopg
-from fastapi import FastAPI, Query
-from pydantic import BaseModel, Field
 import random
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal
+
+import psycopg
+from fastapi import FastAPI, Query
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="Registro de Mediciones")
 
@@ -64,7 +64,7 @@ def listar_mediciones(limite: int = Query(default=20, ge=1, le=200)):
         ).fetchall()
     return [
         {"id": f[0], "paciente": f[1], "tipo": f[2],
-         "valor": float(f[3]), "medido_en": f[4]}
+        "valor": float(f[3]), "medido_en": f[4]}
         for f in filas
     ]
 
