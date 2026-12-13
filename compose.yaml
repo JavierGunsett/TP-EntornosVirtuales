@@ -14,7 +14,7 @@ services:
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?Falta GRAFANA_DB_PASSWORD en .env}
     volumes:
       - db_data:/var/lib/postgresql
-      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/init:/docker-entrypoint-initdb.d:ro,Z
     networks:
       - backend
     healthcheck:
@@ -61,7 +61,7 @@ services:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro,Z
     networks:
       - frontend
       - backend
@@ -83,7 +83,7 @@ services:
       GRAFANA_DB_USER: ${GRAFANA_DB_USER}
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
     volumes:
-      - ./grafana/init_user.py:/init_user.py:ro
+      - ./grafana/init_user.py:/init_user.py:ro,Z
     command: ["python", "/init_user.py"]
     networks:
       - frontend
