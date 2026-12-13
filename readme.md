@@ -11,7 +11,7 @@ Sistema contenerizado con **Docker** y **Docker Compose** para registrar y visua
 
 ### 1. Clonar el repositorio
 ```bash
-git clone [https://github.com/JavierGunsett/TP-EntornosVirtuales.git](https://github.com/JavierGunsett/TP-EntornosVirtuales.git)
+git clone https://github.com/JavierGunsett/TP-EntornosVirtuales.git
 cd TP-EntornosVirtuales
 ```
 
